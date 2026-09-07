@@ -1,5 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/features/home/widgets/bottom_nav.dart';
+import 'package:flutter_application_1/features/auth/data/auth_repository.dart';
+import 'package:flutter_application_1/features/shop/presentation/favorites_page.dart';
 
 class Profile extends StatefulWidget {
   const Profile({super.key});
@@ -13,6 +15,7 @@ class _ProfileState extends State<Profile> {
 
   @override
   Widget build(BuildContext context) {
+    final user = FirebaseAuth.instance.currentUser;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
@@ -23,14 +26,20 @@ class _ProfileState extends State<Profile> {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const SizedBox(height: 20),
-            const CircleAvatar(
+            CircleAvatar(
               radius: 60,
-              backgroundImage: AssetImage('assets/images/'),
               backgroundColor: Colors.grey,
+              child: Icon(
+                Icons.person,
+                size: 64,
+                color: Colors.grey.shade100,
+              ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'Sara Mohamed',
+            Text(
+              user?.displayName?.isNotEmpty == true
+                  ? user!.displayName!
+                  : 'Sport Shop Customer',
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
@@ -38,7 +47,7 @@ class _ProfileState extends State<Profile> {
             ),
             const SizedBox(height: 8),
             Text(
-              'sara.mohamed@gmail.com',
+              user?.email ?? '',
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.grey[600],
@@ -61,7 +70,10 @@ buildCardSection(
       title: 'Favorites',
       subtitle: 'Your saved products',
       icon: Icons.favorite_border,
-      onTap: () {},
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const FavoritesPage()),
+      ),
     ),
     buildCardTile(
       title: 'Payment Methods',
@@ -90,9 +102,19 @@ buildCardSection(
       children: [
        buildCardTile(
        title: 'Logout ',
-       subtitle: 'Sara Mohamed ',
+       subtitle: user?.email,
        icon: Icons.logout_outlined,
-        onTap: () {},
+        onTap: () async {
+          try {
+            await AuthRepository().signOut();
+          } catch (_) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('تعذر تسجيل الخروج.')),
+              );
+            }
+          }
+        },
         showDivider: false,
                 ),
               ],
